@@ -1,0 +1,19 @@
+{
+  "app.title": "Family Tree",
+  "home.welcome": "Welcome to the family tree application",
+  "menu.home": "Home",
+  "menu.graph": "Graph",
+  "menu.admin": "Administration",
+  "login.title": "Login",
+  "login.username": "Username",
+  "login.password": "Password",
+  "login.button": "Login",
+  "login.invalid.credentials": "Invalid username or password",
+  "logout.button": "Logout",
+  "logout.successful": "You have been logged out successfully",
+  "user.role": "Role",
+  "user.admin": "Administrator",
+  "user.cordo": "Coordinator",
+  "user.viewer": "Viewer",
+  "language.select": "Select language"
+}

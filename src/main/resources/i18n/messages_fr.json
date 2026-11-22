@@ -1,0 +1,19 @@
+{
+  "app.title": "Arbre Généalogique",
+  "home.welcome": "Bienvenue dans l'application d'arbre généalogique",
+  "menu.home": "Accueil",
+  "menu.graph": "Graphe",
+  "menu.admin": "Administration",
+  "login.title": "Connexion",
+  "login.username": "Nom d'utilisateur",
+  "login.password": "Mot de passe",
+  "login.button": "Se connecter",
+  "login.invalid.credentials": "Nom d'utilisateur ou mot de passe incorrect",
+  "logout.button": "Déconnexion",
+  "logout.successful": "Vous avez été déconnecté avec succès",
+  "user.role": "Rôle",
+  "user.admin": "Administrateur",
+  "user.cordo": "Coordinateur",
+  "user.viewer": "Consultant",
+  "language.select": "Choisir la langue"
+}
