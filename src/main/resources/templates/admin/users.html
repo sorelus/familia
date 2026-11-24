@@ -48,6 +48,7 @@
                                 <th>ID</th>
                                 <th>Nom d'utilisateur</th>
                                 <th>Rôles</th>
+                                <th>Nœud racine</th>
                                 <th>Actif</th>
                                 <th>Actions</th>
                             </tr>
@@ -63,6 +64,10 @@
                                     <span th:if="${user.roles == null || user.roles.isEmpty()}" class="text-muted">Aucun rôle</span>
                                 </td>
                                 <td>
+                                    <span th:if="${user.rootNodeId}" th:text="${user.rootNodeId}">1</span>
+                                    <span th:unless="${user.rootNodeId}" class="text-muted">Aucun</span>
+                                </td>
+                                <td>
                                     <span th:if="${user.enabled}" class="badge bg-success">Oui</span>
                                     <span th:unless="${user.enabled}" class="badge bg-danger">Non</span>
                                 </td>
@@ -70,6 +75,10 @@
                                     <a th:href="@{/admin/users/edit/{id}(id=${user.id})}" class="btn btn-sm btn-primary">Modifier</a>
                                     <form th:if="${user.id != 1}" th:method="post" th:action="@{/admin/users/delete/{id}(id=${user.id})}" style="display:inline;">
                                         <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">Supprimer</button>
+                                    </form>
+                                    <!-- Bouton de réinitialisation du mot de passe -->
+                                    <form th:if="${user.id != 1}" th:method="post" th:action="@{/admin/users/reset-password/{id}(id=${user.id})}" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-warning" onclick="return confirm('Êtes-vous sûr de vouloir réinitialiser le mot de passe de cet utilisateur ?');">Réinitialiser</button>
                                     </form>
                                 </td>
                             </tr>

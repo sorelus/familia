@@ -16,6 +16,7 @@ public class MessageSourceConfig {
     public MessageSource messageSource() {
         ReloadableResourceBundleMessageSource messageSource = 
             new ReloadableResourceBundleMessageSource();
+        // Using properties files that we've created
         messageSource.setBasenames("classpath:i18n/messages");
         messageSource.setDefaultLocale(Locale.FRENCH);
         messageSource.setCacheSeconds(3600);

@@ -22,6 +22,8 @@
                         <li><a class="dropdown-item" href="#" onclick="changeLanguage('en')">English</a></li>
                     </ul>
                 </div>
+                <!-- Bouton de déconnexion -->
+                <a class="btn btn-outline-light ms-2" th:href="@{/logout}" th:text="#{menu.logout}">Déconnexion</a>
             </div>
         </div>
     </nav>
@@ -31,44 +33,60 @@
             <div class="col-md-12">
                 <h1 th:text="${title}">Administration</h1>
                 
-                <div class="row mt-4">
-                    <div class="col-md-3">
-                        <div class="card">
+                <!-- Sélecteur de contexte simulé -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Simuler un utilisateur</h5>
+                    </div>
                             <div class="card-body">
-                                <h5 class="card-title">Gestion des Personnes</h5>
-                                <p class="card-text">Ajouter, modifier et supprimer les personnes de l'arbre généalogique.</p>
-                                <a href="/admin/persons" class="btn btn-primary">Accéder</a>
+                        <p>Choisissez le rôle et le nœud racine pour simuler l'accès à la console d'administration.</p>
+
+                        <form id="contextForm" th:action="@{/admin/context}" method="post">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label for="role" class="form-label">Rôle</label>
+                                    <select class="form-select" id="role" name="role" required>
+                                        <option value="ADMIN">Administrateur</option>
+                                        <option value="CORDO">Coordinateur</option>
+                                        <option value="VIEWER">Visualisateur</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label for="rootNodeId" class="form-label">ID du nœud racine (optionnel)</label>
+                                    <input type="number" class="form-control" id="rootNodeId" name="rootNodeId">
                             </div>
+                                <div class="col-md-4 mb-3 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-primary w-100">Appliquer le contexte</button>
                         </div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="card">
-                            <div class="card-body">
-                                <h5 class="card-title">Gestion des Mariages</h5>
-                                <p class="card-text">Gérer les mariages entre personnes.</p>
-                                <a href="/admin/marriages" class="btn btn-primary">Accéder</a>
+                        </form>
+
+                        <div class="alert alert-info mt-3">
+                            <strong>Contexte actuel :</strong>
+                            <span id="currentContext">Aucun contexte défini</span>
+                        </div>
                             </div>
                         </div>
-                    </div>
+
+                <!-- Menu de navigation -->
+                <div class="row">
                     <div class="col-md-3">
+                        <div class="list-group">
+                            <a href="/admin/users" class="list-group-item list-group-item-action">Gestion des Utilisateurs</a>
+                            <a href="/admin/persons" class="list-group-item list-group-item-action">Gestion des Personnes</a>
+                            <a href="/admin/marriages" class="list-group-item list-group-item-action">Gestion des Mariages</a>
+                            <a href="/admin/family-links" class="list-group-item list-group-item-action">Gestion des Liens Familiaux</a>
+                        </div>
+                            </div>
+                    <div class="col-md-9">
                         <div class="card">
                             <div class="card-body">
-                                <h5 class="card-title">Liens Familiaux</h5>
-                                <p class="card-text">Gérer les relations de filiation.</p>
-                                <a href="/admin/family-links" class="btn btn-primary">Accéder</a>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="card">
-                            <div class="card-body">
-                                <h5 class="card-title">Gestion des Utilisateurs</h5>
-                                <p class="card-text">Gérer les utilisateurs et leurs rôles (ADMIN, CORDO, VIEWER).</p>
-                                <a href="/admin/users" class="btn btn-primary">Accéder</a>
-                            </div>
-                        </div>
-                    </div>
+                                <h5 class="card-title">Bienvenue dans la console d'administration</h5>
+                                <p class="card-text">Utilisez le sélecteur ci-dessus pour simuler différents profils d'utilisateur et tester les droits d'accès.</p>
                 </div>
+            </div>
+        </div>
+    </div>
             </div>
         </div>
     </div>
@@ -78,6 +96,13 @@
         function changeLanguage(lang) {
             window.location.href = '?lang=' + lang;
         }
+
+        // Mise à jour du contexte affiché
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentContext = document.getElementById('currentContext');
+            // Ici, on pourrait récupérer le contexte actuel depuis une variable de session ou un cookie
+            // Pour l'instant, on laisse vide car c'est une simulation
+        });
     </script>
 </body>
 </html>

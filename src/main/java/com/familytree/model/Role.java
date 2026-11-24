@@ -13,6 +13,10 @@ public class Role {
     @Column(unique = true, nullable = false)
     private String name;
     
+    // Ajout du champ rootNodeId pour gérer le périmètre des rôles
+    @Column(name = "root_node_id")
+    private Long rootNodeId;
+
     // Constructors
     public Role() {}
     
@@ -35,5 +39,14 @@ public class Role {
     
     public void setName(String name) {
         this.name = name;
+    }
+
+    // Nouveau champ rootNodeId
+    public Long getRootNodeId() {
+        return rootNodeId;
+    }
+
+    public void setRootNodeId(Long rootNodeId) {
+        this.rootNodeId = rootNodeId;
     }
 }

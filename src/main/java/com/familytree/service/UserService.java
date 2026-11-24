@@ -139,4 +139,18 @@ public class UserService implements UserDetailsService {
             throw new RuntimeException("Utilisateur non trouvé: " + username);
         }
     }
+
+    // Méthode pour réinitialiser le mot de passe d'un utilisateur
+    public void resetPassword(Long userId) {
+        Optional<User> userOpt = getUserById(userId);
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+            // Réinitialisation du mot de passe par défaut et activation du changement obligatoire
+            user.setPassword("defaultPassword123!"); // Mot de passe par défaut - à améliorer
+            // Vous pouvez aussi ajouter un champ mustChangePassword = true ici si nécessaire
+            saveUser(user);
+        } else {
+            throw new RuntimeException("Utilisateur non trouvé: " + userId);
+        }
+    }
 }

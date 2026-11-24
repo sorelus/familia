@@ -65,11 +65,16 @@
                         </div>
                     </div>
                     
+                    <div class="mb-3">
+                        <label for="rootNodeId" class="form-label">ID du nœud racine (pour CORDO/VIEWER)</label>
+                        <input type="number" class="form-control" id="rootNodeId" th:field="*{rootNodeId}">
+                    </div>
+                    
                     <div class="mb-3 form-check">
                         <input type="checkbox" class="form-check-input" id="enabled" th:field="*{enabled}">
                         <label class="form-check-label" for="enabled">Actif</label>
                     </div>
-                    
+
                     <button type="submit" class="btn btn-primary">Enregistrer</button>
                     <a href="/admin/users" class="btn btn-secondary">Annuler</a>
                 </form>
