@@ -10,6 +10,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -34,17 +35,65 @@ public class DataInitializer {
                 Role adminRole = roleRepository.findByName("ADMIN")
                     .orElseGet(() -> roleRepository.save(new Role("ADMIN")));
                 
-                // Create the default admin user with password "admin123"
+                // Create the default admin user with password from env or default
+                String adminPassword = System.getenv("ADMIN_PASSWORD");
+                if (adminPassword == null || adminPassword.isEmpty()) {
+                    adminPassword = "admin123";
+                }
+                
                 Set<Role> roles = new HashSet<>();
                 roles.add(adminRole);
                 
                 User adminUser = new User();
                 adminUser.setUsername("admin");
-                adminUser.setPassword(passwordEncoder.encode("admin123"));
+                adminUser.setPassword(passwordEncoder.encode(adminPassword));
                 adminUser.setRoles(roles);
-                
+                adminUser.setEnabled(true);
+                // Admin initial avec mustChangePassword=true pour sécurité (changement forcé à 1re connexion)
+                adminUser.setMustChangePassword(true);
+
                 userService.saveUser(adminUser);
             }
         };
+    }
+
+    /**
+     * Crée un utilisateur CORDO avec périmètre défini par rootNodeId
+     */
+    public void createCordoUser(String username, String password, Long rootNodeId) {
+        // Créer ou récupérer le rôle CORDO
+        Role cordoRole = roleRepository.findByName("CORDO")
+            .orElseGet(() -> roleRepository.save(new Role("CORDO")));
+        
+        // Mettre à jour le rôle avec le rootNodeId
+        cordoRole.setRootNodeId(rootNodeId);
+        roleRepository.save(cordoRole);
+
+        Set<Role> roles = new HashSet<>();
+        roles.add(cordoRole);
+
+        User user = userService.createUser(username, password, java.util.Set.of("CORDO"));
+        
+        // La permission CORDO avec rootNodeId sera gérée par AuthorizationService
+    }
+
+    /**
+     * Crée un utilisateur VIEWER avec périmètre défini par rootNodeId
+     */
+    public void createViewerUser(String username, String password, Long rootNodeId) {
+        // Créer ou récupérer le rôle VIEWER
+        Role viewerRole = roleRepository.findByName("VIEWER")
+            .orElseGet(() -> roleRepository.save(new Role("VIEWER")));
+        
+        // Mettre à jour le rôle avec le rootNodeId
+        viewerRole.setRootNodeId(rootNodeId);
+        roleRepository.save(viewerRole);
+
+        Set<Role> roles2 = new HashSet<>();
+        roles2.add(viewerRole);
+
+        User user2 = userService.createUser(username, password, java.util.Set.of("VIEWER"));
+        
+        // La permission VIEWER avec rootNodeId sera gérée par AuthorizationService
     }
 }

@@ -13,7 +13,8 @@ public class Role {
     @Column(unique = true, nullable = false)
     private String name;
     
-    // Ajout du champ rootNodeId pour gérer le périmètre des rôles
+    // Champ rootNodeId pour gérer le périmètre des rôles CORDO et VIEWER
+    // Null pour ADMIN (accès global), valeur pour CORDO/VIEWER (périmètre hiérarchique)
     @Column(name = "root_node_id")
     private Long rootNodeId;
 

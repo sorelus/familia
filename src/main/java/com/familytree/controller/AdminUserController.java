@@ -2,6 +2,7 @@ package com.familytree.controller;
 
 import com.familytree.model.Role;
 import com.familytree.model.User;
+import com.familytree.repository.RoleRepository;
 import com.familytree.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -9,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -18,6 +20,9 @@ public class AdminUserController {
     
     @Autowired
     private UserService userService;
+    
+    @Autowired
+    private RoleRepository roleRepository;
     
     @GetMapping
     public String usersList(Model model) {

@@ -8,6 +8,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Map;
 
 @Controller
@@ -27,9 +29,8 @@ public class GraphController {
     public String showGraph(Model model) {
         // Pour l'exemple, on affiche un nœud de base : père et mère
         model.addAttribute("title", "Vue Graphique");
-            return "graph";
-        }
-        
+        return "graph";
+    }
     /**
      * Affiche les détails d'une personne et ses relations dans la vue graphique
      */
@@ -42,14 +43,14 @@ public class GraphController {
             model.addAttribute("title", "Détails de la personne");
 
             // Récupérer les enfants si c'est une mère
-            if (person.getGender() == com.familytree.model.Gender.FEMME) {
+            if ("FEMME".equals(person.getGender())) {
                 model.addAttribute("children", graphService.getChildrenOfPerson(id));
-        }
-        
+            }
+            
             // Récupérer les mariages si c'est un homme
-            if (person.getGender() == com.familytree.model.Gender.HOMME) {
+            if ("HOMME".equals(person.getGender())) {
                 model.addAttribute("marriages", graphService.getMarriagesOfPerson(id));
-    }
+            }
         } else {
             model.addAttribute("error", "Personne non trouvée");
         }
@@ -58,11 +59,46 @@ public class GraphController {
     }
 
     /**
-     * Récupère les données pour la vue progressive (AJAX)
+     * Récupère les données pour la vue progressive (AJAX) avec DTOs
      */
     @GetMapping("/progressive/{id}")
     @ResponseBody
     public Map<String, Object> getProgressiveView(@PathVariable Long id) {
         return graphService.getProgressiveView(id);
-}
+    }
+
+    /**
+     * Récupère la sous-arborescence complète (dépliement progressif du graphe)
+     */
+    @GetMapping("/subtree/{id}")
+    @ResponseBody
+    public Map<String, Object> getSubtree(@PathVariable Long id) {
+        try {
+            return graphService.getSubtreeWithCycleDetection(id);
+        } catch (RuntimeException e) {
+            // Cycle détecté - retourne une erreur au client avec le bon type
+            Map<String, Object> error = new HashMap<>();
+            error.put("error", "Cycle détecté dans l'arborescence");
+            return error;
+        }
+    }
+
+    /**
+     * Récupère les enfants d'une personne (pour le dépliement progressif)
+     */
+    @GetMapping("/children/{id}")
+    @ResponseBody
+    public java.util.List<Map<String, Object>> getChildren(@PathVariable Long id) {
+        try {
+            Map<String, Object> subtree = graphService.getSubtreeWithCycleDetection(id);
+            return (java.util.List<Map<String, Object>>) subtree.get("children");
+        } catch (RuntimeException e) {
+            // Cycle détecté - retourne une erreur au client avec le bon type
+            java.util.List<Map<String, Object>> errors = new ArrayList<>();
+            Map<String, Object> error = new HashMap<>();
+            error.put("error", "Cycle détecté dans l'arborescence");
+            errors.add(error);
+            return errors;
+        }
+    }
 }

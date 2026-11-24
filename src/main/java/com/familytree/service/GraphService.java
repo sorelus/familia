@@ -3,6 +3,8 @@ package com.familytree.service;
 import com.familytree.model.Person;
 import com.familytree.model.Marriage;
 import com.familytree.model.FamilyLink;
+import com.familytree.dto.PersonDTO;
+import com.familytree.dto.MarriageDTO;
 import com.familytree.repository.PersonRepository;
 import com.familytree.repository.MarriageRepository;
 import com.familytree.repository.FamilyLinkRepository;
@@ -33,8 +35,8 @@ public class GraphService {
     /**
      * Récupère les enfants d'une personne donnée (via FamilyLink)
      */
-    public List<Person> getChildrenOfPerson(Long personId) {
-        List<FamilyLink> links = familyLinkRepository.findAllByMother_Id(personId);
+    public List<Person> getChildrenOfPerson(Long motherId) {
+        List<FamilyLink> links = familyLinkRepository.findAllByMother_Id(motherId);
         List<Person> children = new ArrayList<>();
 
         for (FamilyLink link : links) {
@@ -68,7 +70,7 @@ public class GraphService {
     }
 
     /**
-     * Récupère l'arborescence complète à partir d'un nœud racine
+     * Récupère l'arborescence complète à partir d'un nœud racine avec détection de cycle
      */
     public Map<String, Object> getFamilyTree(Long rootNodeId) {
         Person rootPerson = personRepository.findById(rootNodeId).orElse(null);
@@ -88,10 +90,20 @@ public class GraphService {
     }
 
     /**
-     * Récupère les personnes liées à partir d'un nœud spécifique pour la vue progressive
+     * Récupère la sous-arborescence avec détection de cycle (anti-boucle)
+     */
+    public Map<String, Object> getSubtreeWithCycleDetection(Long rootNodeId) {
+        Set<Long> visitedNodes = new HashSet<>();  // Pour éviter les boucles
+        
+        return buildTreeRecursive(rootNodeId, visitedNodes);
+    }
+
+    /**
+     * Récupère les données pour la vue progressive (AJAX) avec DTOs
      */
     public Map<String, Object> getProgressiveView(Long personId) {
-        Person person = personRepository.findById(personId).orElse(null);
+        PersonDTO person = convertToDTO(personRepository.findById(personId).orElse(null));
+        
         if (person == null) {
             return Collections.emptyMap();
         }
@@ -100,19 +112,19 @@ public class GraphService {
         viewData.put("person", person);
 
         // Si c'est une FEMME, récupérer les enfants
-        if (person.getGender() == com.familytree.model.Gender.FEMME) {
-            List<Person> children = getChildrenOfPerson(personId);
+        if ("FEMME".equals(person.getGender())) {
+            List<PersonDTO> children = getChildrenOfPersonAsDTOs(personId);
             viewData.put("children", children);
         }
 
         // Si c'est un HOMME, récupérer ses mariages et éventuellement les conjoints
-        if (person.getGender() == com.familytree.model.Gender.HOMME) {
-            List<Marriage> marriages = getMarriagesOfPerson(personId);
+        if ("HOMME".equals(person.getGender())) {
+            List<MarriageDTO> marriages = getMarriagesOfPersonAsDTOs(personId);
             viewData.put("marriages", marriages);
 
             // Pour chaque mariage, on récupère le conjoint et ses enfants si c'est une FEMME
-            List<Person> spouses = new ArrayList<>();
-            for (Marriage marriage : marriages) {
+            List<PersonDTO> spouses = new ArrayList<>();
+            for (MarriageDTO marriage : marriages) {
                 if (marriage.getSpouse() != null) {
                     spouses.add(marriage.getSpouse());
                 }
@@ -121,5 +133,104 @@ public class GraphService {
         }
 
         return viewData;
+    }
+
+    /**
+     * Convertit une Person en PersonDTO
+     */
+    private PersonDTO convertToDTO(Person person) {
+        if (person == null) {
+            return null;
+        }
+
+        PersonDTO dto = new PersonDTO();
+        dto.setId(person.getId());
+        dto.setFirstName(person.getFirstName());
+        dto.setLastName(person.getLastName());
+        dto.setBirthDate(person.getBirthDate());
+        dto.setResidence(person.getResidence());
+        dto.setGender(person.getGender() != null ? person.getGender().name() : "HOMME");
+        dto.setMustChangePassword(person.getMustChangePassword());
+
+        return dto;
+    }
+
+    /**
+     * Récupère les enfants d'une personne et les convertit en DTOs
+     */
+    private List<PersonDTO> getChildrenOfPersonAsDTOs(Long motherId) {
+        List<Person> children = getChildrenOfPerson(motherId);
+        List<PersonDTO> dtoList = new ArrayList<>();
+
+        for (Person child : children) {
+            dtoList.add(convertToDTO(child));
+        }
+
+        return dtoList;
+    }
+
+    /**
+     * Récupère les mariages d'une personne et les convertit en DTOs
+     */
+    private List<MarriageDTO> getMarriagesOfPersonAsDTOs(Long personId) {
+        List<Marriage> marriages = marriageRepository.findAllByPerson_id(personId);
+        List<MarriageDTO> dtoList = new ArrayList<>();
+
+        for (Marriage marriage : marriages) {
+            MarriageDTO dto = new MarriageDTO();
+            dto.setId(marriage.getId());
+            
+            PersonDTO personDto = convertToDTO(marriage.getPerson());
+            dto.setPerson(personDto);
+            
+            PersonDTO spouseDto = convertToDTO(marriage.getSpouse());
+            dto.setSpouse(spouseDto);
+            
+            dto.setMarriageDate(marriage.getMarriageDate());
+            
+            dtoList.add(dto);
+        }
+
+        return dtoList;
+    }
+
+    /**
+     * Méthode récursive pour construire l'arbre avec détection de cycle
+     */
+    private Map<String, Object> buildTreeRecursive(Long nodeId, Set<Long> visitedNodes) {
+        // Vérification anti-boucle
+        if (visitedNodes.contains(nodeId)) {
+            throw new RuntimeException("Cycle détecté dans l'arborescence");
+        }
+        
+        visitedNodes.add(nodeId);
+        
+        Person person = personRepository.findById(nodeId).orElse(null);
+        if (person == null) {
+            return Collections.emptyMap();
+        }
+
+        // Structure de base pour le nœud
+        Map<String, Object> nodeData = new HashMap<>();
+        nodeData.put("id", person.getId());
+        nodeData.put("name", person.getFullName());
+        nodeData.put("firstName", person.getFirstName());
+        nodeData.put("lastName", person.getLastName());
+        nodeData.put("birthDate", person.getBirthDate());
+        nodeData.put("residence", person.getResidence());
+        nodeData.put("gender", person.getGender() != null ? person.getGender().name() : "HOMME");
+
+        // Récupérer les enfants via FamilyLink (mère-enfant uniquement)
+        List<Person> children = getChildrenOfPerson(nodeId);
+        
+        if (!children.isEmpty()) {
+            nodeData.put("children", new ArrayList<>());
+            for (Person child : children) {
+                Map<String, Object> childNode = buildTreeRecursive(child.getId(), visitedNodes);
+                ((List<Map<String, Object>>)nodeData.get("children")).add(childNode);
+            }
+        }
+
+        return nodeData;
     }
 }

@@ -2,6 +2,7 @@ package com.familytree.model;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -19,6 +20,16 @@ public class Person {
     
     @Enumerated(EnumType.STRING)
     private Gender gender;
+    
+    // Métadonnées pour le cycle de vie des mots de passe
+    @Column(name = "must_change_password")
+    private Boolean mustChangePassword = false;
+    
+    @Temporal(TemporalType.TIMESTAMP)
+    private LocalDateTime createdAt;
+    
+    @Temporal(TemporalType.TIMESTAMP)
+    private LocalDateTime updatedAt;
     
     // Modifié pour utiliser FamilyLink au lieu de List<FamilyLink> directement
     @OneToMany(mappedBy = "mother", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -89,6 +100,31 @@ public class Person {
     
     public void setGender(Gender gender) {
         this.gender = gender;
+    }
+
+    // Getters et Setteurs pour les métadonnées
+    public Boolean getMustChangePassword() {
+        return mustChangePassword;
+    }
+
+    public void setMustChangePassword(Boolean mustChangePassword) {
+        this.mustChangePassword = mustChangePassword;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
     
     // Accesseur pour les liens familiaux (utilisé par le service)

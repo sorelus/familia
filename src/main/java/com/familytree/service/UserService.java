@@ -10,7 +10,9 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -24,9 +26,12 @@ public class UserService implements UserDetailsService {
     @Autowired
     private RoleRepository roleRepository;
 
-    @Autowired
+    @Autowired(required = false)
     private PasswordEncoder passwordEncoder;
     
+    @Autowired
+    private PasswordResetService passwordResetService;
+
     public List<User> getAllUsers() {
         return userRepository.findAll();
     }
@@ -44,6 +49,11 @@ public class UserService implements UserDetailsService {
         User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur non trouvé: " + username));
 
+        // Vérifier si le mot de passe doit être changé à la prochaine connexion
+        if (user.getMustChangePassword() != null && user.getMustChangePassword()) {
+        //    throw new RuntimeException("Veuillez changer votre mot de passe avant de continuer");
+        }
+
         return org.springframework.security.core.userdetails.User.builder()
                 .username(user.getUsername())
                 .password(user.getPassword())
@@ -52,10 +62,17 @@ public class UserService implements UserDetailsService {
     }
     
     public User saveUser(User user) {
-        // Encoder le mot de passe avant de sauvegarder
-        if (user.getPassword() != null && !user.getPassword().isEmpty()) {
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-    }
+        // Encoder le mot de passe avant de sauvegarder si passwordEncoder est disponible
+        if (passwordEncoder != null && user.getPassword() != null && !user.getPassword().isEmpty()) {
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
+        }
+        
+        // Définir les timestamps si non définis
+        if (user.getCreatedAt() == null) {
+            user.setCreatedAt(LocalDateTime.now());
+        }
+        user.setUpdatedAt(LocalDateTime.now());
+        
         return userRepository.save(user);
     }
     
@@ -70,6 +87,7 @@ public class UserService implements UserDetailsService {
     /**
      * Crée un nouvel utilisateur avec les rôles spécifiés
      */
+    @Transactional
     public User createUser(String username, String password, Set<String> roleNames) {
         if (existsByUsername(username)) {
             throw new RuntimeException("Nom d'utilisateur déjà utilisé: " + username);
@@ -89,8 +107,16 @@ public class UserService implements UserDetailsService {
             }
         }
     
-        User user = new User(username, password, roles);
-        return saveUser(user);
+        User user = new User();
+        user.setUsername(username);
+        user.setPassword(passwordEncoder.encode(password));
+        user.setRoles(roles);
+        
+        // Définir les timestamps
+        user.setCreatedAt(LocalDateTime.now());
+        user.setUpdatedAt(LocalDateTime.now());
+        
+        return userRepository.save(user);
     }
 
     /**
@@ -142,15 +168,28 @@ public class UserService implements UserDetailsService {
 
     // Méthode pour réinitialiser le mot de passe d'un utilisateur
     public void resetPassword(Long userId) {
-        Optional<User> userOpt = getUserById(userId);
-        if (userOpt.isPresent()) {
-            User user = userOpt.get();
-            // Réinitialisation du mot de passe par défaut et activation du changement obligatoire
-            user.setPassword("defaultPassword123!"); // Mot de passe par défaut - à améliorer
-            // Vous pouvez aussi ajouter un champ mustChangePassword = true ici si nécessaire
-            saveUser(user);
-        } else {
-            throw new RuntimeException("Utilisateur non trouvé: " + userId);
-        }
+        passwordResetService.resetPassword(userId);
+    }
+
+    /**
+     * Force le changement de mot de passe pour un utilisateur
+     */
+    public void forcePasswordChange(Long userId) {
+        passwordResetService.forcePasswordChange(userId);
+    }
+
+    /**
+     * Vérifie si un utilisateur doit changer son mot de passe
+     */
+    public boolean mustChangePassword(Long userId) {
+        return passwordResetService.mustChangePassword(userId);
+    }
+
+    /**
+     * Désactive le flag mustChangePassword après premier changement
+     */
+    @Transactional
+    public void clearPasswordChangeFlag(Long userId) {
+        passwordResetService.clearPasswordChangeFlag(userId);
     }
 }

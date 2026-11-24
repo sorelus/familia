@@ -1,6 +1,7 @@
 package com.familytree.model;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 import java.util.Set;
 
 @Entity
@@ -19,6 +20,21 @@ public class User {
     
     @Column(nullable = false)
     private Boolean enabled = true;
+    
+    // Champ pour forcer le changement de mot de passe à la première connexion
+    @Column(name = "must_change_password")
+    private Boolean mustChangePassword = false;
+
+    // Champ rootNodeId pour gérer le périmètre des rôles CORDO et VIEWER
+    // Null pour ADMIN (accès global), valeur pour CORDO/VIEWER (périmètre hiérarchique)
+    @Column(name = "root_node_id")
+    private Long rootNodeId;
+
+    @Temporal(TemporalType.TIMESTAMP)
+    private LocalDateTime createdAt;
+    
+    @Temporal(TemporalType.TIMESTAMP)
+    private LocalDateTime updatedAt;
     
     // Rôles de l'utilisateur
     @ManyToMany(fetch = FetchType.EAGER)
@@ -77,5 +93,39 @@ public class User {
     
     public void setRoles(Set<Role> roles) {
         this.roles = roles;
+    }
+
+    // Getters et Setteurs pour les métadonnées
+    public Boolean getMustChangePassword() {
+        return mustChangePassword;
+    }
+
+    public void setMustChangePassword(Boolean mustChangePassword) {
+        this.mustChangePassword = mustChangePassword;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    // Getters et Setteurs pour rootNodeId
+    public Long getRootNodeId() {
+        return rootNodeId;
+    }
+
+    public void setRootNodeId(Long rootNodeId) {
+        this.rootNodeId = rootNodeId;
     }
 }

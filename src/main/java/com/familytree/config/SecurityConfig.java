@@ -1,5 +1,7 @@
 package com.familytree.config;
 
+import com.familytree.model.User;
+import com.familytree.service.AuthorizationService;
 import com.familytree.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -19,8 +21,8 @@ import org.springframework.security.web.SecurityFilterChain;
 @EnableMethodSecurity(prePostEnabled = true)
 public class SecurityConfig {
 
-    @Autowired
-    private UserService userService;
+    @Autowired(required = false)
+    private AuthorizationService authorizationService;
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -28,10 +30,10 @@ public class SecurityConfig {
     }
     
     @Bean
-    public DaoAuthenticationProvider authenticationProvider() {
+    public DaoAuthenticationProvider authenticationProvider(PasswordEncoder passwordEncoder, UserService userDetailsService) {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
-        authProvider.setUserDetailsService(userService);
-        authProvider.setPasswordEncoder(passwordEncoder());
+        authProvider.setUserDetailsService(userDetailsService);
+        authProvider.setPasswordEncoder(passwordEncoder);
         return authProvider;
     }
 
@@ -41,12 +43,13 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.authorizeHttpRequests(authz -> authz
+    public SecurityFilterChain filterChain(HttpSecurity http, DaoAuthenticationProvider authProvider) throws Exception {
+        http.authenticationProvider(authProvider)
+            .authorizeHttpRequests(authz -> authz
                 .requestMatchers("/login", "/css/**", "/js/**", "/images/**").permitAll()
                 .requestMatchers("/admin/**").hasAnyRole("ADMIN", "CORDO", "VIEWER")
                 .anyRequest().authenticated()
-        )
+            )
             .formLogin(form -> form
                 .loginPage("/login")
                 .defaultSuccessUrl("/home", true)
@@ -59,5 +62,69 @@ public class SecurityConfig {
             );
         
         return http.build();
+    }
+
+    /**
+     * Méthode pour vérifier l'accès à un nœud spécifique (anti-IDOR)
+     * À appeler dans les contrôleurs avant d'exécuter des opérations sensibles
+     */
+    public boolean verifyNodeAccess(Long userId, Long targetNodeId) {
+        if (authorizationService != null) {
+            return authorizationService.hasAccessToNode(userId, targetNodeId);
+        }
+        return false;
+    }
+
+    /**
+     * Vérifie si l'utilisateur est administrateur
+     */
+    public boolean isAdmin(User user) {
+        if (user != null && user.getRoles() != null) {
+            return user.getRoles().stream()
+                    .anyMatch(role -> "ADMIN".equals(role.getName()));
+        }
+        return false;
+    }
+
+    /**
+     * Vérifie si l'utilisateur est coordinateur
+     */
+    public boolean isCoordinator(User user) {
+        if (user != null && user.getRoles() != null) {
+            return user.getRoles().stream()
+                    .anyMatch(role -> "CORDO".equals(role.getName()));
+        }
+        return false;
+    }
+
+    /**
+     * Vérifie si l'utilisateur est viewer
+     */
+    public boolean isViewer(User user) {
+        if (user != null && user.getRoles() != null) {
+            return user.getRoles().stream()
+                    .anyMatch(role -> "VIEWER".equals(role.getName()));
+        }
+        return false;
+    }
+
+    /**
+     * Récupère le rootNodeId pour un coordinateur
+     */
+    public Long getCoordinatorRootNodeId(User user) {
+        if (authorizationService != null) {
+            return authorizationService.getCoordinatorRootNodeId(user);
+        }
+        return null;
+    }
+
+    /**
+     * Récupère le rootNodeId pour un viewer
+     */
+    public Long getViewerRootNodeId(User user) {
+        if (authorizationService != null) {
+            return authorizationService.getViewerRootNodeId(user);
+        }
+        return null;
     }
 }
