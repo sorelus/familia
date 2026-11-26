@@ -39,7 +39,7 @@ class GraphServiceTest {
     void testGetNodeWithRelations_ExistingPerson() {
         // Given
         Long personId = 1L;
-        Person mockPerson = new Person("Jean", "Dupont", LocalDate.of(1980, 1, 1), "Paris", Gender.HOMME);
+        Person mockPerson = new Person("Jean", "Dupont", LocalDate.of(1980, 1, 1), Gender.HOMME, "Paris");
         mockPerson.setId(personId);
 
         when(personRepository.findById(personId)).thenReturn(Optional.of(mockPerson));
@@ -69,15 +69,15 @@ class GraphServiceTest {
     void testGetChildren() {
         // Given
         Long motherId = 1L;
-        Person child1 = new Person("Pierre", "Dupont", LocalDate.of(2005, 6, 15), "Paris", Gender.HOMME);
-        Person child2 = new Person("Sophie", "Dupont", LocalDate.of(2008, 3, 22), "Paris", Gender.FEMME);
+        Person child1 = new Person("Pierre", "Dupont", LocalDate.of(2005, 6, 15), Gender.HOMME, "Paris");
+        Person child2 = new Person("Sophie", "Dupont", LocalDate.of(2008, 3, 22), Gender.FEMME, "Paris");
 
         FamilyLink link1 = new FamilyLink();
-        link1.setMother(new Person("", "", null, "", null));
+        link1.setMother(new Person("", "", null, Gender.HOMME, null));
         link1.setChild(child1);
         
         FamilyLink link2 = new FamilyLink();
-        link2.setMother(new Person("", "", null, "", null));
+        link2.setMother(new Person("", "", null, Gender.HOMME, null));
         link2.setChild(child2);
 
         when(familyLinkRepository.findAllByMother_Id(motherId)).thenReturn(Arrays.asList(link1, link2));

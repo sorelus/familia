@@ -46,13 +46,21 @@ public class DataInitializer {
                 
                 User adminUser = new User();
                 adminUser.setUsername("admin");
-                adminUser.setPassword(passwordEncoder.encode(adminPassword));
+                // Ne pas encoder ici - l'encodage sera fait par saveUser() qui détecte le hash BCrypt existant
+                adminUser.setPassword(adminPassword);
                 adminUser.setRoles(roles);
                 adminUser.setEnabled(true);
                 // Admin initial avec mustChangePassword=true pour sécurité (changement forcé à 1re connexion)
                 adminUser.setMustChangePassword(true);
 
                 userService.saveUser(adminUser);
+            } else {
+                // Si l'utilisateur existe déjà en base, réinitialiser son mot de passe
+                String adminPassword = System.getenv("ADMIN_PASSWORD");
+                if (adminPassword == null || adminPassword.isEmpty()) {
+                    adminPassword = "admin123";
+                }
+                userService.resetAdminPassword(adminPassword);
             }
         };
     }

@@ -22,7 +22,7 @@
 
                 <div class="card">
                     <div class="card-body">
-                        <form th:action="@{/admin/persons/save}" th:object="${person}" method="post">
+                        <form th:action="@{/admin/persons}" th:object="${person}" method="post">
                             <input type="hidden" th:field="*{id}" />
                             
                             <div class="row mb-3">
@@ -42,8 +42,8 @@
                                     <input type="date" class="form-control" id="birthDate" th:field="*{birthDate}">
                                 </div>
                                 <div class="col-md-6">
-                                    <label for="birthPlace" class="form-label">Lieu de naissance</label>
-                                    <input type="text" class="form-control" id="birthPlace" th:field="*{birthPlace}">
+                                    <label for="city" class="form-label">Ville</label>
+                                    <input type="text" class="form-control" id="city" th:field="*{city}">
                                 </div>
                             </div>
                             

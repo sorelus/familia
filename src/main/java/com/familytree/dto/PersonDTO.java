@@ -11,7 +11,7 @@ public class PersonDTO {
     private String firstName;
     private String lastName;
     private LocalDate birthDate;
-    private String residence;
+    private String city;  // Ville de résidence
     private String gender; // "HOMME" ou "FEMME"
     private Boolean mustChangePassword;
     
@@ -23,12 +23,12 @@ public class PersonDTO {
     public PersonDTO() {}
 
     public PersonDTO(Long id, String firstName, String lastName, LocalDate birthDate, 
-                     String residence, String gender, Boolean mustChangePassword) {
+                     String city, String gender, Boolean mustChangePassword) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
         this.birthDate = birthDate;
-        this.residence = residence;
+        this.city = city;
         this.gender = gender;
         this.mustChangePassword = mustChangePassword;
     }
@@ -46,8 +46,8 @@ public class PersonDTO {
     public LocalDate getBirthDate() { return birthDate; }
     public void setBirthDate(LocalDate birthDate) { this.birthDate = birthDate; }
 
-    public String getResidence() { return residence; }
-    public void setResidence(String residence) { this.residence = residence; }
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
 
     public String getGender() { return gender; }
     public void setGender(String gender) { this.gender = gender; }

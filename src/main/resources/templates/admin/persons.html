@@ -37,27 +37,18 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <!-- Exemple de données - à remplacer par les vraies personnes -->
-                                <tr>
-                                    <td>Dupont</td>
-                                    <td>Jean</td>
-                                    <td>1980-01-01</td>
-                                    <td>Paris</td>
-                                    <td>Homme</td>
+                                <!-- Affichage des personnes depuis la base de données -->
+                                <tr th:each="person : ${persons}" th:id="${person.id}">
+                                    <td th:text="${person.lastName}">Nom</td>
+                                    <td th:text="${person.firstName}">Prénom</td>
+                                    <td th:text="${person.birthDate != null ? #temporals.format(person.birthDate, 'yyyy-MM-dd') : '-'}">-</td>
+                                    <td th:text="${person.city}">Ville</td>
+                                    <td th:text="${person.gender != null ? person.gender.name() : 'HOMME'}">Homme</td>
                                     <td>
-                                        <a href="/admin/persons/form/1" class="btn btn-sm btn-outline-primary">Modifier</a>
-                                        <a href="/admin/persons/delete/1" class="btn btn-sm btn-outline-danger">Supprimer</a>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>Dupont</td>
-                                    <td>Sophie</td>
-                                    <td>1982-03-15</td>
-                                    <td>Paris</td>
-                                    <td>Femme</td>
-                                    <td>
-                                        <a href="/admin/persons/form/2" class="btn btn-sm btn-outline-primary">Modifier</a>
-                                        <a href="/admin/persons/delete/2" class="btn btn-sm btn-outline-danger">Supprimer</a>
+                                        <a href="/admin/persons/form?id=${person.id}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                                        <a href="/admin/persons/delete/${person.id}" class="btn btn-sm btn-outline-danger" 
+                                           th:with="confirmMsg='Confirmez-vous la suppression de cette personne ?'"
+                                           onclick="return confirm(th:text=${confirmMsg})">Supprimer</a>
                                     </td>
                                 </tr>
                             </tbody>

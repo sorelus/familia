@@ -63,8 +63,13 @@ public class UserService implements UserDetailsService {
     
     public User saveUser(User user) {
         // Encoder le mot de passe avant de sauvegarder si passwordEncoder est disponible
+        // ET si le mot de passe n'est pas déjà encodé (début par $2a$ ou $2b$ pour BCrypt)
         if (passwordEncoder != null && user.getPassword() != null && !user.getPassword().isEmpty()) {
-            user.setPassword(passwordEncoder.encode(user.getPassword()));
+            String pwd = user.getPassword();
+            // Vérifier si le mot de passe est déjà encodé en BCrypt (commence par $2a$, $2b$ ou $2y$)
+            if (!pwd.startsWith("$2a$") && !pwd.startsWith("$2b$") && !pwd.startsWith("$2y$")) {
+                user.setPassword(passwordEncoder.encode(pwd));
+            }
         }
         
         // Définir les timestamps si non définis
@@ -109,7 +114,8 @@ public class UserService implements UserDetailsService {
     
         User user = new User();
         user.setUsername(username);
-        user.setPassword(passwordEncoder.encode(password));
+        // Ne pas encoder ici - l'encodage sera fait par saveUser() qui détecte le hash BCrypt existant
+        user.setPassword(password);
         user.setRoles(roles);
         
         // Définir les timestamps
@@ -176,6 +182,46 @@ public class UserService implements UserDetailsService {
      */
     public void forcePasswordChange(Long userId) {
         passwordResetService.forcePasswordChange(userId);
+    }
+
+    /**
+     * Réinitialise le mot de passe d'un utilisateur (pour les comptes existants en base)
+     */
+    @Transactional
+    public void resetUserPassword(Long userId, String newPassword) {
+        Optional<User> userOpt = userRepository.findById(userId);
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+            // Encoder le nouveau mot de passe
+            if (passwordEncoder != null && !newPassword.isEmpty()) {
+                user.setPassword(passwordEncoder.encode(newPassword));
+            } else {
+                user.setPassword(null);
+            }
+            userRepository.save(user);
+        } else {
+            throw new RuntimeException("Utilisateur non trouvé : " + userId);
+        }
+    }
+
+    /**
+     * Réinitialise le mot de passe du compte admin en base (à appeler après build)
+     */
+    @Transactional
+    public void resetAdminPassword(String newPassword) {
+        Optional<User> adminOpt = userRepository.findByUsername("admin");
+        if (adminOpt.isPresent()) {
+            User admin = adminOpt.get();
+            // Encoder le nouveau mot de passe
+            if (passwordEncoder != null && !newPassword.isEmpty()) {
+                admin.setPassword(passwordEncoder.encode(newPassword));
+            } else {
+                admin.setPassword(null);
+            }
+            userRepository.save(admin);
+        } else {
+            throw new RuntimeException("Compte admin non trouvé en base de données");
+        }
     }
 
     /**

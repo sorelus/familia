@@ -16,7 +16,7 @@ public class Person {
     private String firstName;
     private String lastName;
     private LocalDate birthDate;
-    private String residence;
+    private String city;  // Ville de résidence
     
     @Enumerated(EnumType.STRING)
     private Gender gender;
@@ -45,11 +45,11 @@ public class Person {
     // Constructors
     public Person() {}
     
-    public Person(String firstName, String lastName, LocalDate birthDate, String residence, Gender gender) {
+    public Person(String firstName, String lastName, LocalDate birthDate, Gender gender, String city) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.birthDate = birthDate;
-        this.residence = residence;
+        this.city = city;
         this.gender = gender;
     }
     
@@ -86,12 +86,12 @@ public class Person {
         this.birthDate = birthDate;
     }
     
-    public String getResidence() {
-        return residence;
+    public String getCity() {
+        return city;
     }
     
-    public void setResidence(String residence) {
-        this.residence = residence;
+    public void setCity(String city) {
+        this.city = city;
     }
     
     public Gender getGender() {
@@ -156,5 +156,18 @@ public class Person {
     // Utility method to get full name
     public String getFullName() {
         return firstName + " " + lastName;
+    }
+
+    // Méthode pour convertir en DTO
+    public com.familytree.dto.PersonDTO toDTO() {
+        return new com.familytree.dto.PersonDTO(
+            this.id,
+            this.firstName,
+            this.lastName,
+            this.birthDate,
+            this.city,
+            this.gender != null ? this.gender.name() : "HOMME",
+            this.mustChangePassword
+        );
     }
 }

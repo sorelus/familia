@@ -148,7 +148,7 @@ public class GraphService {
         dto.setFirstName(person.getFirstName());
         dto.setLastName(person.getLastName());
         dto.setBirthDate(person.getBirthDate());
-        dto.setResidence(person.getResidence());
+        dto.setCity(person.getCity());
         dto.setGender(person.getGender() != null ? person.getGender().name() : "HOMME");
         dto.setMustChangePassword(person.getMustChangePassword());
 
@@ -217,7 +217,7 @@ public class GraphService {
         nodeData.put("firstName", person.getFirstName());
         nodeData.put("lastName", person.getLastName());
         nodeData.put("birthDate", person.getBirthDate());
-        nodeData.put("residence", person.getResidence());
+        nodeData.put("city", person.getCity());
         nodeData.put("gender", person.getGender() != null ? person.getGender().name() : "HOMME");
 
         // Récupérer les enfants via FamilyLink (mère-enfant uniquement)
