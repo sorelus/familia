@@ -8,7 +8,7 @@ import java.util.Optional;
 
 @Repository
 public interface UserPermissionRepository extends JpaRepository<UserPermission, Long> {
-    List<UserPermission> findByUser_Id(Long userId);
-    Optional<UserPermission> findByUser_IdAndPermissionType(Long userId, String permissionType);
+    List<UserPermission> findByUserId(Long userId);
+    Optional<UserPermission> findByUserIdAndPermissionType(Long userId, String permissionType);
     List<UserPermission> findByRootNodeId(Long rootNodeId);
 }

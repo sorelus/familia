@@ -13,6 +13,11 @@ public class Role {
     @Column(unique = true, nullable = false)
     private String name;
     
+    // Valeurs constants pour les rôles
+    public static final String ADMIN = "ADMIN";
+    public static final String CORDO = "CORDO";
+    public static final String VIEWER = "VIEWER";
+
     // Champ rootNodeId pour gérer le périmètre des rôles CORDO et VIEWER
     // Null pour ADMIN (accès global), valeur pour CORDO/VIEWER (périmètre hiérarchique)
     @Column(name = "root_node_id")

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+</head>
+
+<!-- Fragment sidebar -->
+<th:block th:fragment="sidebar">
+    <div class="border-end" style="box-shadow: 2px 0 6px rgba(0,0,0,.05);">
+        <div class="d-flex flex-column flex-shrink-0 p-3 text-dark bg-light" id="sidebarMenu" data-bs-theme="light">
+            <a href="/admin/dashboard" class="nav-link">Tableau de bord</a>
+            <hr class="dropdown-divider">
+            <h6 class="dropdown-header">Gestion</h6>
+            <a href="/admin/persons" class="nav-link">Personnes</a>
+            <a href="/admin/users" class="nav-link">Utilisateurs</a>
+            <hr class="dropdown-divider">
+            <h6 class="dropdown-header">Système</h6>
+            <a href="/admin/permissions" class="nav-link">Permissions</a>
+        </div>
+    </div>
+</th:block>

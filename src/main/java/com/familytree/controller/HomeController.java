@@ -6,16 +6,18 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
 public class HomeController {
-    
+
     @GetMapping("/")
     public String home(Model model) {
-        model.addAttribute("title", "Accueil");
+        model.addAttribute("title", "Graphe Familial - Accueil");
         return "index";
     }
-    
+
     @GetMapping("/home")
-    public String index(Model model) {
-        model.addAttribute("title", "Accueil");
+    public String graphHome(Model model) {
+        model.addAttribute("title", "Graphe Familial");
         return "index";
     }
+
+
 }

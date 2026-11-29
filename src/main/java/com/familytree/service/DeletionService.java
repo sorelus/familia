@@ -198,4 +198,30 @@ public class DeletionService {
             throw new RuntimeException("Erreur lors de la suppression : " + e.getMessage(), e);
         }
     }
+
+    /**
+     * Vérifie si une entité peut être supprimée (méthode générique)
+     */
+    public boolean canDelete(String type, Long id) {
+        switch (type.toLowerCase()) {
+            case "person":
+                return canDeletePerson(id);
+            default:
+                throw new IllegalArgumentException("Type non supporté : " + type);
+        }
+    }
+
+    /**
+     * Supprime une entité (méthode générique)
+     */
+    @Transactional
+    public void delete(String type, Long id) {
+        switch (type.toLowerCase()) {
+            case "person":
+                deletePersonSafely(id);
+                break;
+            default:
+                throw new IllegalArgumentException("Type non supporté : " + type);
+        }
+    }
 }

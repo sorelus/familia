@@ -1,0 +1,96 @@
+{
+  "app.title": "Family Tree",
+  "home.welcome": "Welcome to the family tree application",
+  
+  // Menu
+  "menu.home": "Home",
+  "menu.graph": "Graph",
+  "menu.admin": "Administration",
+  "menu.logout": "Logout",
+  
+  // Login
+  "login.title": "Login",
+  "login.username": "Username",
+  "login.password": "Password",
+  "login.button": "Login",
+  "login.invalid.credentials": "Invalid username or password",
+  "login.must.change.password": "Please change your password before continuing",
+  
+  // Home
+  "home.title": "Home",
+  "home.no.root.node": "No root node defined. Please create a family member in administration.",
+  "home.create.first.member": "Create first family member",
+  
+  // Graph
+  "graph.title": "Graph View",
+  "graph.click.node": "Click on a node to see its details",
+  "graph.no.data": "No data available for this node.",
+  "graph.person.details": "Person Details",
+  "graph.children.title": "Children",
+  "graph.marriages.title": "Marriages",
+  "graph.spouses.title": "Spouses",
+  
+  // Person details
+  "person.name": "Full Name",
+  "person.firstName": "First Name",
+  "person.lastName": "Last Name",
+  "person.birthDate": "Birth Date",
+  "person.residence": "Residence",
+  "person.gender": "Gender",
+  "person.children.count": "{count} child(ren)",
+  "person.marriages.count": "{count} marriage(s)",
+  
+  // Actions
+  "action.delete": "Delete",
+  "action.edit": "Edit",
+  "action.add": "Add",
+  "action.view": "View",
+  "action.expand": "Expand",
+  "action.collapse": "Collapse",
+  
+  // Error messages
+  "error.linked.node": "Cannot delete this node: it has links (marriage or children). Please remove its links first.",
+  "error.cycle.detected": "Cycle detected in the family tree. Please check the family structure.",
+  "error.not.found": "Item not found",
+  "error.unauthorized": "Access denied: you don't have the necessary rights to access this node.",
+  
+  // Administration
+  "admin.title": "Administration",
+  "admin.dashboard.welcome": "Administration dashboard",
+  "admin.users.management": "User Management",
+  "admin.persons.management": "Family Members Management",
+  "admin.marriages.management": "Marriages Management",
+  "admin.family.links.management": "Family Links Management",
+  
+  // User management
+  "user.role": "Role",
+  "user.admin": "Administrator",
+  "user.cordo": "Coordinator",
+  "user.viewer": "Viewer",
+  "user.password.default": "Default Password",
+  "user.must.change.password": "Password change required",
+  
+  // Password reset
+  "password.reset.success": "Password reset successfully. Please log in again.",
+  "password.reset.force.change": "Password change is forced on next login.",
+  
+  // Language selector
+  "language.select": "Select language",
+  "language.fr": "French",
+  "language.en": "English",
+  
+  // Forms
+  "form.firstName.placeholder": "First Name",
+  "form.lastName.placeholder": "Last Name",
+  "form.birthDate.placeholder": "Birth Date (MM/DD/YYYY)",
+  "form.residence.placeholder": "Residence",
+  "form.username.placeholder": "Username",
+  "form.password.placeholder": "Password",
+  "form.confirmPassword.placeholder": "Confirm Password",
+  
+  // Validation messages
+  "validation.required": "This field is required",
+  "validation.email.invalid": "Invalid email format",
+  "validation.password.too.short": "Password must contain at least {min} characters",
+  "validation.username.taken": "This username is already taken"
+}

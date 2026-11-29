@@ -1,0 +1,96 @@
+{
+  "app.title": "Arbre Généalogique",
+  "home.welcome": "Bienvenue dans l'application d'arbre généalogique",
+  
+  // Menu
+  "menu.home": "Accueil",
+  "menu.graph": "Graphe",
+  "menu.admin": "Administration",
+  "menu.logout": "Déconnexion",
+  
+  // Login
+  "login.title": "Connexion",
+  "login.username": "Nom d'utilisateur",
+  "login.password": "Mot de passe",
+  "login.button": "Se connecter",
+  "login.invalid.credentials": "Nom d'utilisateur ou mot de passe incorrect",
+  "login.must.change.password": "Veuillez changer votre mot de passe avant de continuer",
+  
+  // Home
+  "home.title": "Accueil",
+  "home.no.root.node": "Aucun nœud racine défini. Veuillez créer un membre de famille dans l'administration.",
+  "home.create.first.member": "Créer le premier membre de la famille",
+  
+  // Graph
+  "graph.title": "Vue Graphique",
+  "graph.click.node": "Cliquez sur un nœud pour voir ses détails",
+  "graph.no.data": "Aucune donnée disponible pour ce nœud.",
+  "graph.person.details": "Détails de la personne",
+  "graph.children.title": "Enfants",
+  "graph.marriages.title": "Mariages",
+  "graph.spouses.title": "Conjoints",
+  
+  // Person details
+  "person.name": "Nom complet",
+  "person.firstName": "Prénom",
+  "person.lastName": "Nom",
+  "person.birthDate": "Date de naissance",
+  "person.residence": "Lieu de résidence",
+  "person.gender": "Genre",
+  "person.children.count": "{count} enfant(s)",
+  "person.marriages.count": "{count} mariage(s)",
+  
+  // Actions
+  "action.delete": "Supprimer",
+  "action.edit": "Éditer",
+  "action.add": "Ajouter",
+  "action.view": "Voir",
+  "action.expand": "Déplier",
+  "action.collapse": "Replier",
+  
+  // Messages d'erreur
+  "error.linked.node": "Impossible de supprimer ce nœud : il possède des liens (mariage ou enfants). Veuillez supprimer ses liens d'abord.",
+  "error.cycle.detected": "Cycle détecté dans l'arborescence. Veuillez vérifier la structure familiale.",
+  "error.not.found": "Élément non trouvé",
+  "error.unauthorized": "Accès refusé : vous n'avez pas les droits nécessaires pour accéder à ce nœud.",
+  
+  // Administration
+  "admin.title": "Administration",
+  "admin.dashboard.welcome": "Tableau de bord d'administration",
+  "admin.users.management": "Gestion des utilisateurs",
+  "admin.persons.management": "Gestion des membres de famille",
+  "admin.marriages.management": "Gestion des mariages",
+  "admin.family.links.management": "Gestion des liens familiaux",
+  
+  // User management
+  "user.role": "Rôle",
+  "user.admin": "Administrateur",
+  "user.cordo": "Coordinateur",
+  "user.viewer": "Consultant",
+  "user.password.default": "Mot de passe par défaut",
+  "user.must.change.password": "Changement de mot de passe obligatoire",
+  
+  // Password reset
+  "password.reset.success": "Mot de passe réinitialisé avec succès. Veuillez vous reconnecter.",
+  "password.reset.force.change": "Le changement de mot de passe est forcé à la prochaine connexion.",
+  
+  // Language selector
+  "language.select": "Choisir la langue",
+  "language.fr": "Français",
+  "language.en": "Anglais",
+  
+  // Forms
+  "form.firstName.placeholder": "Prénom",
+  "form.lastName.placeholder": "Nom",
+  "form.birthDate.placeholder": "Date de naissance (JJ/MM/AAAA)",
+  "form.residence.placeholder": "Lieu de résidence",
+  "form.username.placeholder": "Nom d'utilisateur",
+  "form.password.placeholder": "Mot de passe",
+  "form.confirmPassword.placeholder": "Confirmer le mot de passe",
+  
+  // Validation messages
+  "validation.required": "Ce champ est obligatoire",
+  "validation.email.invalid": "Format d'email invalide",
+  "validation.password.too.short": "Le mot de passe doit contenir au moins {min} caractères",
+  "validation.username.taken": "Ce nom d'utilisateur est déjà utilisé"
+}

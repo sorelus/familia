@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${marriage != null ? 'Modifier le Mariage' : 'Créer un Mariage'}">Gestion des Mariages</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div th:replace="~{admin/header :: header}"></div>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="~{admin/sidebar :: sidebar}"></div>
+            
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2" th:text="${marriage != null ? 'Modifier le Mariage' : 'Créer un Mariage'}">Gestion des Mariages</h1>
+                    <a href="/admin/marriages" class="btn btn-secondary">Retour à la liste</a>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <form th:action="@{/admin/marriages}" method="post">
+                            <!-- ID pour modification -->
+                            <input type="hidden" name="id" th:value="${marriage != null ? marriage.id : ''}">
+                            
+                            <h5>Personnes à marier</h5>
+                            <div class="mb-3">
+                                <label for="person1Id" class="form-label">Première personne</label>
+                                <select id="person1Id" name="person1Id" class="form-select" required>
+                                    <option value="">-- Sélectionnez --</option>
+                                    <option th:each="person : ${persons}" 
+                                            th:value="${person.id}" 
+                                            th:text="${person.firstName + ' ' + person.lastName}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="person2Id" class="form-label">Deuxième personne</label>
+                                <select id="person2Id" name="person2Id" class="form-select" required>
+                                    <option value="">-- Sélectionnez --</option>
+                                    <option th:each="person : ${persons}" 
+                                            th:value="${person.id}" 
+                                            th:text="${person.firstName + ' ' + person.lastName}">
+                                    </option>
+                                </select>
+                            </div>
+                            
+                            <h5>Détails du mariage</h5>
+                            <div class="mb-3">
+                                <label for="marriageDate" class="form-label">Date du mariage</label>
+                                <input type="date" id="marriageDate" name="marriageDate" class="form-control" 
+                                       th:value="${marriage != null ? #temporals.format(marriage.marriageDate, 'yyyy-MM-dd') : ''}">
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">Enregistrer</button>
+                            <a href="/admin/marriages" class="btn btn-secondary">Annuler</a>
+                        </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

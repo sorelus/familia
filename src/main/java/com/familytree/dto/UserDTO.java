@@ -12,6 +12,7 @@ public class UserDTO {
     private Boolean enabled;
     private Boolean mustChangePassword;
     private Set<String> roles;
+    private Long rootNodeId;  // Pour périmètre CORDO/VIEWER
     
     // Constructors
     public UserDTO() {}
@@ -42,4 +43,7 @@ public class UserDTO {
 
     public Set<String> getRoles() { return roles; }
     public void setRoles(Set<String> roles) { this.roles = roles; }
+
+    public Long getRootNodeId() { return rootNodeId; }
+    public void setRootNodeId(Long rootNodeId) { this.rootNodeId = rootNodeId; }
 }

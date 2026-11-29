@@ -33,7 +33,7 @@ public class AuthorizationService {
      */
     public boolean hasAccessToNode(Long userId, Long rootNodeId) {
         // Récupérer les permissions de l'utilisateur
-        List<UserPermission> permissions = userPermissionRepository.findByUser_Id(userId);
+        List<UserPermission> permissions = userPermissionRepository.findByUserId(userId);
 
         // Pour chaque permission de l'utilisateur, vérifier si elle inclut le rootNodeId
         for (UserPermission permission : permissions) {
@@ -116,7 +116,7 @@ public class AuthorizationService {
      * Récupère le rootNodeId associé à un utilisateur coordinateur
      */
     public Long getCoordinatorRootNodeId(User user) {
-        Optional<UserPermission> permissionOpt = userPermissionRepository.findByUser_IdAndPermissionType(
+        Optional<UserPermission> permissionOpt = userPermissionRepository.findByUserIdAndPermissionType(
             user.getId(), "CORDO");
         if (permissionOpt.isPresent()) {
             return permissionOpt.get().getRootNodeId();
@@ -128,7 +128,7 @@ public class AuthorizationService {
      * Récupère le rootNodeId associé à un utilisateur viewer
      */
     public Long getViewerRootNodeId(User user) {
-        Optional<UserPermission> permissionOpt = userPermissionRepository.findByUser_IdAndPermissionType(
+        Optional<UserPermission> permissionOpt = userPermissionRepository.findByUserIdAndPermissionType(
             user.getId(), "VIEWER");
         if (permissionOpt.isPresent()) {
             return permissionOpt.get().getRootNodeId();

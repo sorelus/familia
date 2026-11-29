@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Gestion des Mariages</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+    <div th:replace="~{admin/header :: header}"></div>
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div th:replace="~{admin/sidebar :: sidebar}"></div>
+            
+            <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 main-content">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2" th:text="${title}">Gestion des Mariages</h1>
+                    <a href="/admin/marriages/form" class="btn btn-primary">Lier deux personnes</a>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <!-- Affichage du message d'erreur -->
+                        <div th:if="${error}" class="alert alert-danger" role="alert">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <span th:text="${error}">Erreur</span>
+                        </div>
+                        
+                        <p class="card-text">Liste des mariages de l'arbre généalogique.</p>
+                        
+                        <!-- Tableau des mariages -->
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Époux 1</th>
+                                    <th>Époux 2</th>
+                                    <th>Date du mariage</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Affichage des mariages depuis la base de données -->
+                                <tr th:each="marriage : ${marriages}" th:id="${marriage.id}">
+                                    <td th:text="${marriage.person != null ? marriage.person.firstName + ' ' + marriage.person.lastName : '-'}">Nom</td>
+                                    <td th:text="${marriage.spouse != null ? marriage.spouse.firstName + ' ' + marriage.spouse.lastName : '-'}">Nom</td>
+                                    <td th:text="${marriage.marriageDate != null ? #temporals.format(marriage.marriageDate, 'yyyy-MM-dd') : '-'}">-</td>
+                                    <td>
+                                        <a href="#" class="btn btn-sm btn-outline-primary" 
+                                           th:with="formMsg='Modifier ce mariage ?'"
+                                           onclick="if(confirm('Modifier ce mariage ?')) { window.location.href='/admin/marriages/form?id='+${marriage.id} }">Modifier</a>
+                                        <a href="#" class="btn btn-sm btn-outline-danger" 
+                                           th:with="confirmMsg='Confirmez-vous la suppression de ce mariage ?'"
+                                           onclick="return confirm('Confirmez-vous la suppression de ce mariage ?')">Supprimer</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Formulaire pour lier deux personnes -->
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h5>Lier deux personnes</h5>
+                    </div>
+                    <div class="card-body">
+                        <form th:action="@{/admin/marriages}" method="post">
+                            <!-- Récupérer la liste des personnes pour les dropdowns -->
+                            <input type="hidden" name="personsList" value="${persons != null ? persons : ''}">
+                            
+                            <div class="mb-3">
+                                <label for="person1Id" class="form-label">Première personne</label>
+                                <select id="person1Id" name="person1Id" class="form-select" required>
+                                    <option value="">-- Sélectionnez --</option>
+                                    <option th:each="person : ${persons}" 
+                                            th:value="${person.id}" 
+                                            th:text="${person.firstName + ' ' + person.lastName}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="person2Id" class="form-label">Deuxième personne</label>
+                                <select id="person2Id" name="person2Id" class="form-select" required>
+                                    <option value="">-- Sélectionnez --</option>
+                                    <option th:each="person : ${persons}" 
+                                            th:value="${person.id}" 
+                                            th:text="${person.firstName + ' ' + person.lastName}">
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="marriageDate" class="form-label">Date du mariage</label>
+                                <input type="date" id="marriageDate" name="marriageDate" class="form-control">
+                            </div>
+                            <button type="submit" class="btn btn-success">Créer le mariage</button>
+                        </form>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

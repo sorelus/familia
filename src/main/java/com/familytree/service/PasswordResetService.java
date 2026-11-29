@@ -34,6 +34,21 @@ public class PasswordResetService {
     }
 
     /**
+     * Réinitialise le mot de passe d'un utilisateur avec un nouveau mot de passe spécifié
+     * Force le changement à la prochaine connexion
+     */
+    public void resetPassword(Long userId, String newPassword) {
+        User user = userRepository.findById(userId)
+            .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé : " + userId));
+
+        // Encoder le nouveau mot de passe
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setMustChangePassword(true);
+        
+        userRepository.save(user);
+    }
+
+    /**
      * Force le changement de mot de passe pour un utilisateur spécifique
      */
     public void forcePasswordChange(Long userId) {

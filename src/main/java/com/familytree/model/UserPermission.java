@@ -25,6 +25,10 @@ public class UserPermission {
     @Column(name = "root_node_id")
     private Long rootNodeId;  // ID de la personne à partir de laquelle l'utilisateur a accès
     
+    // ID de l'utilisateur (mapping du champ user_id dans la table)
+    @Column(name = "user_id")
+    private Long userId;
+    
     @Column(name = "permission_type")
     private String permissionType;  // "CORDO" ou "VIEWER"
     

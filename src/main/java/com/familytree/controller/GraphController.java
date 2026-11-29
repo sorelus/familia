@@ -18,16 +18,14 @@ public class GraphController {
     
     @Autowired
     private GraphService graphService;
-    
-    @Autowired
-    private AuthorizationService authorizationService;
-
     /**
      * Affiche la vue principale du graphe avec un nœud racine minimal (père et mère)
      */
-    @GetMapping
+    @GetMapping()
     public String showGraph(Model model) {
-        // Pour l'exemple, on affiche un nœud de base : père et mère
+        // Récupérer tous les membres de la famille pour le graphe complet
+        Map<String, Object> graphData = graphService.getAllFamilyMembers();
+        model.addAttribute("graphData", graphData);
         model.addAttribute("title", "Vue Graphique");
         return "graph";
     }

@@ -45,6 +45,10 @@ public class User {
     )
     private Set<Role> roles;
 
+    // Permissions granulaires pour l'accès aux nœuds spécifiques
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private java.util.List<UserPermission> userPermissions;
+
     // Constructors
     public User() {}
     
@@ -78,7 +82,7 @@ public class User {
     public void setPassword(String password) {
         this.password = password;
     }
-    
+
     public Boolean getEnabled() {
         return enabled;
     }
@@ -127,5 +131,14 @@ public class User {
 
     public void setRootNodeId(Long rootNodeId) {
         this.rootNodeId = rootNodeId;
+    }
+
+    // Getters et Setteurs pour permissions
+    public java.util.List<UserPermission> getUserPermissions() {
+        return userPermissions;
+    }
+
+    public void setUserPermissions(java.util.List<UserPermission> userPermissions) {
+        this.userPermissions = userPermissions;
     }
 }
